@@ -12,7 +12,7 @@
     <style>
         @font-face {
             font-family: 'FCHype';
-            src: url('FC-Hype-Bold.woff2') format('woff2');
+            src: url('FC Hype [Non-commercial use] Bold ver 1.01.ttf') format('truetype');
             font-display: swap;
         }
 
@@ -309,9 +309,22 @@
         }
 
         .info-back-btn:hover { transform: scale(1.05); filter: drop-shadow(0 0 5px #ffd700); }
+
+        .howtoplay-video-btn {
+            position: absolute;
+            top: 11%;
+            right: 5%;
+            width: 20%;
+            cursor: pointer;
+            z-index: 200;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .howtoplay-video-btn:hover { transform: scale(1.05); filter: drop-shadow(0 0 5px #ffd700); }
         .info-back-btn:active { transform: scale(0.95); }
 
         #howtoplayPage { z-index: 50; }
+        #howtoplayVideoPage { z-index: 55; }
 
         /* Score UI */
         #globalScore {
@@ -340,6 +353,7 @@
             cursor: pointer;
             pointer-events: auto;
             transition: transform 0.15s ease, filter 0.15s ease, opacity 0.3s ease;
+            container-type: inline-size;
         }
 
         .score-box.hidden { display: none; }
@@ -351,7 +365,7 @@
             top: 50%; left: 58%;
             transform: translate(-50%, -50%);
             font-family: 'FCHype', sans-serif;
-            font-size: clamp(12px, 1.5vw, 24px);
+            font-size: 11cqw;
             color: #40325d;
             text-shadow: 0px 0.5px 0.5px #000;
             pointer-events: none;
@@ -360,12 +374,14 @@
 
         .score-panel {
             position: absolute;
-            top: calc(3% + 4% + 4%);
+            top: calc(4% + 4% + 4%);
             right: 4%;
+            width: 28%;
+            container-type: inline-size;
             display: flex;
             flex-direction: column;
             align-items: flex-end;
-            gap: 13px;
+            gap: 12px;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.25s ease;
@@ -374,17 +390,17 @@
         .score-panel.visible { opacity: 1; pointer-events: auto; }
 
         .score-btn {
-            width: 9%;
+            width: 30cqw;
             cursor: pointer;
             display: block;
             transition: transform 0.15s ease, filter 0.15s ease;
         }
 
         .score-btn-reset {
-            width: 14%;
+            width: 47cqw;
             cursor: pointer;
             display: block;
-            margin-top: 3px;
+            margin-top: 1px;
             transition: transform 0.15s ease, filter 0.15s ease;
         }
 
@@ -500,12 +516,23 @@
     </div>
 
     <!-- หน้า howtoplay -->
-    <div id="howtoplayPage" class="page">
+    <div id="howtoplayPage" class="page info-page">
+        <div class="info-page-wrapper">
+            <img class="info-back-btn" src="back_button.webp" onclick="closePage('howtoplayPage', 'mainPage')" alt="Back">
+            <img class="howtoplay-video-btn" src="how-to-play_video_button.webp" onclick="openPage('howtoplayVideoPage')" alt="Play video">
+            <div class="info-scroll-area">
+                <img class="info-img" src="how-to-play_page.webp" alt="How to Play">
+            </div>
+        </div>
+    </div>
+
+    <!-- วิดีโอ howtoplay -->
+    <div id="howtoplayVideoPage" class="page">
         <div class="page-wrapper">
             <video id="howtoplayVideo" playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain;">
                 <source src="how-to-play.mp4" type="video/mp4">
             </video>
-            <img class="back-btn" src="back_button.webp" onclick="closePage('howtoplayPage', 'mainPage')" alt="Back">
+            <img class="back-btn" src="back_button.webp" onclick="closePage('howtoplayVideoPage', 'howtoplayPage')" alt="Back">
         </div>
     </div>
 
@@ -533,14 +560,21 @@
         function playClick() { playSound('click'); }
 
         const colorConfig = {
-            red:    15,
-            orange: 12,
+            red:    14,
+            orange: 11,
             yellow: 8,
             green:  10,
             blue:   10,
         };
 
-        Object.entries(colorConfig).forEach(([color, count]) => {
+        // สร้างการ์ด + หน้า info แบบ lazy ทีละสี — สร้างเฉพาะสีที่ผู้ใช้กดเข้าไปดูจริงเท่านั้น
+        // (ไม่สร้างทั้ง 55 พร้อมกัน เพราะทำให้มือถือโหลด/คลายรูปพร้อมกันเยอะเกินจนแครช)
+        const builtColors = new Set();
+        function buildColorPage(color) {
+            if (builtColors.has(color)) return;
+            builtColors.add(color);
+
+            const count = colorConfig[color];
             const grid = document.getElementById(`${color}Grid`);
 
             for (let i = 1; i <= count; i++) {
@@ -551,6 +585,7 @@
                 btn.src = `${color}_button_${num}.webp`;
                 btn.alt = `${color} ${num}`;
                 btn.className = 'card-btn';
+                btn.loading = 'lazy';
                 btn.onclick = () => { playPop(); openPage(infoPageId); };
                 grid.appendChild(btn);
 
@@ -562,13 +597,28 @@
                         <img class="info-back-btn" src="back_button.webp"
                              onclick="closePage('${infoPageId}', '${color}Page')" alt="Back">
                         <div class="info-scroll-area">
-                            <img class="info-img" src="${color}_info_${num}.webp" alt="${color} info ${num}">
+                            <img class="info-img" data-src="${color}_info_${num}.webp" alt="${color} info ${num}">
                         </div>
                     </div>
                 `;
                 document.body.appendChild(infoPage);
             }
-        });
+
+            // แอบ warm HTTP cache รูป info ของสีนี้ตอนเบราว์เซอร์ว่าง (idle)
+            // ใช้ fetch เฉยๆ ไม่ decode รูปจริง จึงไม่กิน RAM เพิ่ม
+            // แค่ทำให้พอกดเข้าดูการ์ดจริง ดึงจาก cache แทนโหลดใหม่ทุกครั้ง
+            if ('requestIdleCallback' in window) {
+                let warmIndex = 1;
+                function warmNext() {
+                    if (warmIndex > count) return;
+                    const num = String(warmIndex).padStart(2, '0');
+                    fetch(`${color}_info_${num}.webp`).catch(() => {});
+                    warmIndex++;
+                    requestIdleCallback(warmNext, { timeout: 1000 });
+                }
+                requestIdleCallback(warmNext, { timeout: 1000 });
+            }
+        }
 
         const randomList = ['AE_slot_01.mp4','AE_slot_02.mp4','AE_slot_03.mp4','AE_slot_04.mp4','AE_slot_05.mp4','AE_slot_06.mp4','AE_slot_07.mp4'];
         const video = document.getElementById('mainVideo');
@@ -604,14 +654,29 @@
 
         function openPage(pageId) {
             playPop();
-            document.getElementById(pageId).classList.add('visible');
+            const pageEl = document.getElementById(pageId);
+            pageEl.classList.add('visible');
+
+            // โหลดรูปจริงตอนเปิดหน้านี้เท่านั้น (หน้า info ที่ยังไม่เคยเปิดจะมีแค่ data-src รออยู่)
+            pageEl.querySelectorAll('img[data-src]').forEach(img => {
+                img.src = img.dataset.src;
+                img.removeAttribute('data-src');
+            });
+
             if (pageId === 'categoryPage') {
                 video.pause();
                 categoryVideo.currentTime = 0;
                 categoryVideo.play().catch(() => {});
             }
+            // ถ้าเป็นหน้าสี (redPage, orangePage, ...) ให้สร้างการ์ด+หน้า info ของสีนั้นตอนนี้เลย
+            const maybeColor = pageId.replace('Page', '');
+            if (colorConfig[maybeColor]) {
+                buildColorPage(maybeColor);
+            }
             if (pageId === 'howtoplayPage') {
                 video.pause();
+            }
+            if (pageId === 'howtoplayVideoPage') {
                 howtoplayVideo.currentTime = 0;
                 howtoplayVideo.play().catch(() => {});
             }
@@ -630,9 +695,11 @@
                 video.play().catch(() => {});
             }
             if (pageId === 'howtoplayPage') {
+                video.play().catch(() => {});
+            }
+            if (pageId === 'howtoplayVideoPage') {
                 howtoplayVideo.pause();
                 howtoplayVideo.currentTime = 0;
-                video.play().catch(() => {});
             }
             if (returnTo === 'categoryPage') categoryVideo.play().catch(() => {});
         }
@@ -746,11 +813,12 @@
             // Preload วิดีโอ slot + รูป card แบบทยอยโหลดตอนเบราว์เซอร์ว่าง (idle)
             // แทนที่จะยิงพร้อมกันหมดทีเดียว ซึ่งแย่งแบนด์วิดท์กับวิดีโอหลักที่กำลังเล่นอยู่
             const lazyQueue = [];
+            // Warm HTTP cache ด้วย fetch ธรรมดา แทนการสร้าง <video> element จริง
+            // เพราะ iOS Safari จำกัดจำนวน video decode session พร้อมกันไว้น้อยมาก
+            // ถ้าสร้าง <video preload="auto"> หลายตัวพร้อมกัน (แม้ไม่เล่น) อาจชน quota จน tab crash
             randomList.forEach(src => {
                 lazyQueue.push(() => {
-                    const v = document.createElement('video');
-                    v.preload = 'auto';
-                    v.src = src;
+                    fetch(src).catch(() => {});
                 });
             });
             Object.entries(colorConfig).forEach(([color, count]) => {

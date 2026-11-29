@@ -7,12 +7,18 @@
     <!-- Preload เฉพาะสิ่งที่ต้องเห็นทันทีในหน้า splash เท่านั้น
          ที่เหลือ (ปุ่ม, category, howtoplay, การ์ดต่างๆ) ให้บราวเซอร์โหลดตามลำดับปกติ
          ตอน parse HTML หรือโหลด lazy ตอนผู้ใช้กดเข้าไปหน้านั้นจริงๆ -->
-    <link rel="preload" as="image" href="start_page.webp">
-    <link rel="preload" as="image" href="start_button.webp">
+    <!-- ตัวเลขต่อท้าย ?v=1 คือ "เลขเวอร์ชันไฟล์" สำหรับแก้ปัญหา browser cache ไฟล์เก่าค้าง
+         เวลาจะอัปเดตไฟล์รูป/วิดีโอ/เสียงตัวไหนก็ตาม (แก้ไฟล์แต่ใช้ชื่อเดิม) ให้ทำ 2 ขั้นตอน:
+         1) เปิดไฟล์นี้ด้วยโปรแกรมแก้โค้ด (เช่น VS Code) แล้วใช้ "Find and Replace All"
+            แทนที่ข้อความ "v=1" ทั้งหมดในไฟล์ด้วย "v=2" (ครั้งถัดไปอัปเดตอีกก็เป็น v=3, v=4, ... ไปเรื่อยๆ)
+         2) อัปโหลดไฟล์ index.html เวอร์ชันใหม่ + ไฟล์รูป/วิดีโอที่แก้ไว้ ขึ้น Cloudflare Pages พร้อมกัน
+         แค่นี้ผู้ใช้ทุกคนจะเห็นไฟล์ใหม่ทันที โดยไม่ต้องไปแก้ _headers หรือลด cache time เลย -->
+    <link rel="preload" as="image" href="start_page.webp?v=1">
+    <link rel="preload" as="image" href="start_button.webp?v=1">
     <style>
         @font-face {
             font-family: 'FCHype';
-            src: url('FC Hype [Non-commercial use] Bold ver 1.01.ttf') format('truetype');
+            src: url('FC Hype [Non-commercial use] Bold ver 1.01.ttf?v=1') format('truetype');
             font-display: swap;
         }
 
@@ -414,13 +420,13 @@
     <div id="globalScore" style="display:none;">
         <div class="score-anchor">
             <div class="score-box hidden" id="scoreBox" onclick="togglePanel()">
-                <img src="count_combo.webp" alt="score">
+                <img src="count_combo.webp?v=1" alt="score">
                 <span class="score-num" id="scoreDisplay">0</span>
             </div>
             <div class="score-panel" id="scorePanel">
-                <img class="score-btn" src="count_add2.webp" alt="+2" onclick="addScore(2)">
-                <img class="score-btn" src="count_add3.webp" alt="+3" onclick="addScore(3)">
-                <img class="score-btn-reset" src="count_reset.webp" alt="reset" onclick="resetScore()">
+                <img class="score-btn" src="count_add2.webp?v=1" alt="+2" onclick="addScore(2)">
+                <img class="score-btn" src="count_add3.webp?v=1" alt="+3" onclick="addScore(3)">
+                <img class="score-btn-reset" src="count_reset.webp?v=1" alt="reset" onclick="resetScore()">
             </div>
         </div>
     </div>
@@ -429,19 +435,19 @@
     <div id="mainPage" class="page visible">
         <div class="video-wrapper">
             <video id="mainVideo" playsinline preload="auto">
-                <source src="AE_basic.mp4" type="video/mp4">
+                <source src="AE_basic.mp4?v=1" type="video/mp4">
             </video>
 
             <!-- Splash screen อยู่ใน wrapper → ขนาดตามวิดีโอเลย -->
             <div id="splashScreen" onclick="startApp()">
-                <img src="start_page.webp" alt="start page" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;">
-                <img src="start_button.webp" alt="start" style="position: absolute; bottom: 18%; left: 50%; transform: translateX(-50%); width: 40%; animation: pulse 1.7s ease-in-out infinite;">
+                <img src="start_page.webp?v=1" alt="start page" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;">
+                <img src="start_button.webp?v=1" alt="start" style="position: absolute; bottom: 18%; left: 50%; transform: translateX(-50%); width: 40%; animation: pulse 1.7s ease-in-out infinite;">
             </div>
-            <img id="clickButton" src="click_button.webp" onclick="handleClick()" alt="Click">
-            <img id="redrawButton" src="redraw_button.webp" onclick="handleRedraw()" alt="Redraw">
-            <img id="bookletButton" src="booklet_button.webp" onclick="openPage('categoryPage')" alt="Booklet">
-            <img id="bookletText" src="booklet_text.webp" alt="Booklet Text">
-            <img id="howtoplayButton" src="howtoplay_button.webp" onclick="openPage('howtoplayPage')" alt="How to Play">
+            <img id="clickButton" src="click_button.webp?v=1" onclick="handleClick()" alt="Click">
+            <img id="redrawButton" src="redraw_button.webp?v=1" onclick="handleRedraw()" alt="Redraw">
+            <img id="bookletButton" src="booklet_button.webp?v=1" onclick="openPage('categoryPage')" alt="Booklet">
+            <img id="bookletText" src="booklet_text.webp?v=1" alt="Booklet Text">
+            <img id="howtoplayButton" src="howtoplay_button.webp?v=1" onclick="openPage('howtoplayPage')" alt="How to Play">
         </div>
     </div>
 
@@ -449,22 +455,22 @@
     <div id="categoryPage" class="page">
         <div class="page-wrapper">
             <video id="categoryVideo" playsinline loop preload="metadata">
-                <source src="AE_category.mp4" type="video/mp4">
+                <source src="AE_category.mp4?v=1" type="video/mp4">
             </video>
-            <img class="back-btn" src="back_button.webp" onclick="closePage('categoryPage', 'mainPage')" alt="Back">
-            <img id="btn-red"    class="cat-btn" src="category_red_button.webp"    onclick="openPage('redPage')"    alt="Red">
-            <img id="btn-orange" class="cat-btn" src="category_orange_button.webp" onclick="openPage('orangePage')" alt="Orange">
-            <img id="btn-yellow" class="cat-btn" src="category_yellow_button.webp" onclick="openPage('yellowPage')" alt="Yellow">
-            <img id="btn-green"  class="cat-btn" src="category_green_button.webp"  onclick="openPage('greenPage')"  alt="Green">
-            <img id="btn-blue"   class="cat-btn" src="category_blue_button.webp"   onclick="openPage('bluePage')"   alt="Blue">
+            <img class="back-btn" src="back_button.webp?v=1" onclick="closePage('categoryPage', 'mainPage')" alt="Back">
+            <img id="btn-red"    class="cat-btn" src="category_red_button.webp?v=1"    onclick="openPage('redPage')"    alt="Red">
+            <img id="btn-orange" class="cat-btn" src="category_orange_button.webp?v=1" onclick="openPage('orangePage')" alt="Orange">
+            <img id="btn-yellow" class="cat-btn" src="category_yellow_button.webp?v=1" onclick="openPage('yellowPage')" alt="Yellow">
+            <img id="btn-green"  class="cat-btn" src="category_green_button.webp?v=1"  onclick="openPage('greenPage')"  alt="Green">
+            <img id="btn-blue"   class="cat-btn" src="category_blue_button.webp?v=1"   onclick="openPage('bluePage')"   alt="Blue">
         </div>
     </div>
 
     <!-- หน้า red (15 ปุ่ม) -->
     <div id="redPage" class="page color-page">
         <div class="color-page-wrapper">
-            <img class="bg" src="category_red_bg.webp" alt="Red">
-            <img class="back-btn" src="back_button.webp" onclick="closePage('redPage', 'categoryPage')" alt="Back">
+            <img class="bg" src="category_red_bg.webp?v=1" alt="Red">
+            <img class="back-btn" src="back_button.webp?v=1" onclick="closePage('redPage', 'categoryPage')" alt="Back">
             <div class="btn-scroll-area">
                 <div class="btn-grid" id="redGrid"></div>
             </div>
@@ -474,8 +480,8 @@
     <!-- หน้า orange (12 ปุ่ม) -->
     <div id="orangePage" class="page color-page">
         <div class="color-page-wrapper">
-            <img class="bg" src="category_orange_bg.webp" alt="Orange">
-            <img class="back-btn" src="back_button.webp" onclick="closePage('orangePage', 'categoryPage')" alt="Back">
+            <img class="bg" src="category_orange_bg.webp?v=1" alt="Orange">
+            <img class="back-btn" src="back_button.webp?v=1" onclick="closePage('orangePage', 'categoryPage')" alt="Back">
             <div class="btn-scroll-area">
                 <div class="btn-grid" id="orangeGrid"></div>
             </div>
@@ -485,8 +491,8 @@
     <!-- หน้า yellow (8 ปุ่ม) -->
     <div id="yellowPage" class="page color-page">
         <div class="color-page-wrapper">
-            <img class="bg" src="category_yellow_bg.webp" alt="Yellow">
-            <img class="back-btn" src="back_button.webp" onclick="closePage('yellowPage', 'categoryPage')" alt="Back">
+            <img class="bg" src="category_yellow_bg.webp?v=1" alt="Yellow">
+            <img class="back-btn" src="back_button.webp?v=1" onclick="closePage('yellowPage', 'categoryPage')" alt="Back">
             <div class="btn-scroll-area">
                 <div class="btn-grid" id="yellowGrid"></div>
             </div>
@@ -496,8 +502,8 @@
     <!-- หน้า green (10 ปุ่ม) -->
     <div id="greenPage" class="page color-page">
         <div class="color-page-wrapper">
-            <img class="bg" src="category_green_bg.webp" alt="Green">
-            <img class="back-btn" src="back_button.webp" onclick="closePage('greenPage', 'categoryPage')" alt="Back">
+            <img class="bg" src="category_green_bg.webp?v=1" alt="Green">
+            <img class="back-btn" src="back_button.webp?v=1" onclick="closePage('greenPage', 'categoryPage')" alt="Back">
             <div class="btn-scroll-area">
                 <div class="btn-grid" id="greenGrid"></div>
             </div>
@@ -507,8 +513,8 @@
     <!-- หน้า blue (10 ปุ่ม) -->
     <div id="bluePage" class="page color-page">
         <div class="color-page-wrapper">
-            <img class="bg" src="category_blue_bg.webp" alt="Blue">
-            <img class="back-btn" src="back_button.webp" onclick="closePage('bluePage', 'categoryPage')" alt="Back">
+            <img class="bg" src="category_blue_bg.webp?v=1" alt="Blue">
+            <img class="back-btn" src="back_button.webp?v=1" onclick="closePage('bluePage', 'categoryPage')" alt="Back">
             <div class="btn-scroll-area">
                 <div class="btn-grid" id="blueGrid"></div>
             </div>
@@ -518,10 +524,10 @@
     <!-- หน้า howtoplay -->
     <div id="howtoplayPage" class="page info-page">
         <div class="info-page-wrapper">
-            <img class="info-back-btn" src="back_button.webp" onclick="closePage('howtoplayPage', 'mainPage')" alt="Back">
-            <img class="howtoplay-video-btn" src="how-to-play_video_button.webp" onclick="openPage('howtoplayVideoPage')" alt="Play video">
+            <img class="info-back-btn" src="back_button.webp?v=1" onclick="closePage('howtoplayPage', 'mainPage')" alt="Back">
+            <img class="howtoplay-video-btn" src="how-to-play_video_button.webp?v=1" onclick="openPage('howtoplayVideoPage')" alt="Play video">
             <div class="info-scroll-area">
-                <img class="info-img" src="how-to-play_page.webp" alt="How to Play">
+                <img class="info-img" src="how-to-play_page.webp?v=1" alt="How to Play">
             </div>
         </div>
     </div>
@@ -530,9 +536,9 @@
     <div id="howtoplayVideoPage" class="page">
         <div class="page-wrapper">
             <video id="howtoplayVideo" playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain;">
-                <source src="how-to-play.mp4" type="video/mp4">
+                <source src="how-to-play.mp4?v=1" type="video/mp4">
             </video>
-            <img class="back-btn" src="back_button.webp" onclick="closePage('howtoplayVideoPage', 'howtoplayPage')" alt="Back">
+            <img class="back-btn" src="back_button.webp?v=1" onclick="closePage('howtoplayVideoPage', 'howtoplayPage')" alt="Back">
         </div>
     </div>
 
@@ -582,7 +588,7 @@
                 const infoPageId = `${color}_info_${num}`;
 
                 const btn = document.createElement('img');
-                btn.src = `${color}_button_${num}.webp`;
+                btn.src = `${color}_button_${num}.webp?v=1`;
                 btn.alt = `${color} ${num}`;
                 btn.className = 'card-btn';
                 btn.loading = 'lazy';
@@ -594,10 +600,10 @@
                 infoPage.className = 'page info-page';
                 infoPage.innerHTML = `
                     <div class="info-page-wrapper">
-                        <img class="info-back-btn" src="back_button.webp"
+                        <img class="info-back-btn" src="back_button.webp?v=1"
                              onclick="closePage('${infoPageId}', '${color}Page')" alt="Back">
                         <div class="info-scroll-area">
-                            <img class="info-img" data-src="${color}_info_${num}.webp" alt="${color} info ${num}">
+                            <img class="info-img" data-src="${color}_info_${num}.webp?v=1" alt="${color} info ${num}">
                         </div>
                     </div>
                 `;
@@ -612,7 +618,7 @@
                 function warmNext() {
                     if (warmIndex > count) return;
                     const num = String(warmIndex).padStart(2, '0');
-                    fetch(`${color}_info_${num}.webp`).catch(() => {});
+                    fetch(`${color}_info_${num}.webp?v=1`).catch(() => {});
                     warmIndex++;
                     requestIdleCallback(warmNext, { timeout: 1000 });
                 }
@@ -620,7 +626,7 @@
             }
         }
 
-        const randomList = ['AE_slot_01.mp4','AE_slot_02.mp4','AE_slot_03.mp4','AE_slot_04.mp4','AE_slot_05.mp4','AE_slot_06.mp4','AE_slot_07.mp4'];
+        const randomList = ['AE_slot_01.mp4?v=1','AE_slot_02.mp4?v=1','AE_slot_03.mp4?v=1','AE_slot_04.mp4?v=1','AE_slot_05.mp4?v=1','AE_slot_06.mp4?v=1','AE_slot_07.mp4?v=1'];
         const video = document.getElementById('mainVideo');
         const categoryVideo = document.getElementById('categoryVideo');
         const clickButton = document.getElementById('clickButton');
@@ -753,7 +759,7 @@
         function playBasic() {
             clearAutoReturn();
             isPlayingBasic = true;
-            video.src = 'AE_basic.mp4';
+            video.src = 'AE_basic.mp4?v=1';
             video.loop = true;
             video.load();
             video.play().catch(() => {});
@@ -807,8 +813,8 @@
             audioCtx.resume();
 
             // โหลดเสียงทั้งหมด
-            loadSound('pop', 'Pop_sound.mp3');
-            loadSound('click', 'Click_sound.mp3');
+            loadSound('pop', 'Pop_sound.mp3?v=1');
+            loadSound('click', 'Click_sound.mp3?v=1');
 
             // Preload วิดีโอ slot + รูป card แบบทยอยโหลดตอนเบราว์เซอร์ว่าง (idle)
             // แทนที่จะยิงพร้อมกันหมดทีเดียว ซึ่งแย่งแบนด์วิดท์กับวิดีโอหลักที่กำลังเล่นอยู่
@@ -823,7 +829,7 @@
             });
             Object.entries(colorConfig).forEach(([color, count]) => {
                 for (let i = 1; i <= count; i++) {
-                    const src = `${color}_info_${i}.webp`;
+                    const src = `${color}_info_${i}.webp?v=1`;
                     lazyQueue.push(() => { const img = new Image(); img.src = src; });
                 }
             });
